@@ -1,0 +1,30 @@
+# Plantilla eksctl — misma VPC que ECS/RDS (default VPC)
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: __EKS_CLUSTER_NAME__
+  region: __REGION__
+  version: "1.32"
+
+iam:
+  withOIDC: true
+
+vpc:
+  id: __VPC_ID__
+  subnets:
+    public:
+__PUBLIC_SUBNETS_YAML__
+
+managedNodeGroups:
+  - name: __EKS_NODEGROUP_NAME__
+    instanceType: t3.small
+    desiredCapacity: 1
+    minSize: 1
+    maxSize: 2
+    volumeSize: 20
+    labels:
+      role: merchant-agent
+    tags:
+      Environment: dev
+      Application: merchant-agent

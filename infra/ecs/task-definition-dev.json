@@ -1,0 +1,72 @@
+{
+  "family": "__TASK_DEFINITION_FAMILY__",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "__EXECUTION_ROLE_ARN__",
+  "taskRoleArn": "__TASK_ROLE_ARN__",
+  "containerDefinitions": [
+    {
+      "name": "merchant-agent",
+      "image": "__IMAGE_URI__",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "aws,bedrock" },
+        { "name": "MERCHANT_RAG_DOCS_PATH", "value": "/app/docs" },
+        { "name": "MERCHANT_RAG_S3_BUCKET", "value": "__S3_BUCKET__" },
+        { "name": "MERCHANT_RAG_S3_PREFIX", "value": "docs/" },
+        { "name": "AWS_REGION", "value": "__REGION__" },
+        { "name": "ENVIRONMENT", "value": "dev" }
+      ],
+      "secrets": [
+        {
+          "name": "MERCHANT_AI_ENABLED",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:MERCHANT_AI_ENABLED::"
+        },
+        {
+          "name": "BEDROCK_MODEL_ID",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:BEDROCK_MODEL_ID::"
+        },
+        {
+          "name": "MERCHANT_INTERNAL_TOKEN",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:MERCHANT_INTERNAL_TOKEN::"
+        },
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:DATABASE_URL::"
+        },
+        {
+          "name": "DATABASE_USERNAME",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:DATABASE_USERNAME::"
+        },
+        {
+          "name": "DATABASE_PASSWORD",
+          "valueFrom": "__APP_CONFIG_SECRET_ARN__:DATABASE_PASSWORD::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "__LOG_GROUP__",
+          "awslogs-region": "__REGION__",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 120
+      }
+    }
+  ]
+}

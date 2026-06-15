@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __EKS_DEPLOYMENT_NAME__
+  namespace: __EKS_NAMESPACE__
+  labels:
+    app: merchant-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: merchant-agent
+  template:
+    metadata:
+      labels:
+        app: merchant-agent
+    spec:
+      serviceAccountName: merchant-agent
+      containers:
+        - name: merchant-agent
+          image: __IMAGE_URI__
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: merchant-agent-config
+            - secretRef:
+                name: merchant-agent-secrets
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi

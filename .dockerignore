@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+.cursor/
+agent-tools/
+terminals/
+.env
+*.md
+!docs/

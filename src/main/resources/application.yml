@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: merchant-ai-assistant-lab
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:lab-disabled}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+    access:
+      default: unrestricted
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+merchant:
+  ai:
+    enabled: ${MERCHANT_AI_ENABLED:false}
+  internal:
+    token: ${MERCHANT_INTERNAL_TOKEN:}
+  rag:
+    docs-path: docs
+    top-k: 3
+    s3-bucket: ${MERCHANT_RAG_S3_BUCKET:}
+    s3-prefix: ${MERCHANT_RAG_S3_PREFIX:docs/}
+  parallel:
+    tool-timeout-ms: 2000
+  resilience:
+    retry:
+      max-attempts: 2
+      wait-duration-ms: 50
+    circuit-breaker:
+      sliding-window-size: 10
+      failure-rate-threshold: 50
+      wait-duration-in-open-state-seconds: 5

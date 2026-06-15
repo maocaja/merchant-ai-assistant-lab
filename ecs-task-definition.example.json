@@ -1,0 +1,54 @@
+{
+  "family": "merchant-agent-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/merchantAgentTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "merchant-agent",
+      "image": "ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/merchant-agent-service:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "aws" },
+        { "name": "MERCHANT_AI_ENABLED", "value": "true" },
+        { "name": "MERCHANT_RAG_DOCS_PATH", "value": "/app/docs" },
+        { "name": "DATABASE_URL", "value": "jdbc:postgresql://RDS_ENDPOINT:5432/merchant_agent" },
+        { "name": "DATABASE_USERNAME", "value": "merchant" }
+      ],
+      "secrets": [
+        {
+          "name": "OPENAI_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:merchant/openai-api-key"
+        },
+        {
+          "name": "DATABASE_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:merchant/db-password"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/merchant-agent-service",
+          "awslogs-region": "REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}

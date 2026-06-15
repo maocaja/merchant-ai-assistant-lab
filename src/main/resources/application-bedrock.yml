@@ -1,0 +1,15 @@
+spring:
+  config:
+    activate:
+      on-profile: bedrock
+  ai:
+    model:
+      chat: bedrock-converse
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+      converse:
+        chat:
+          options:
+            model: ${BEDROCK_MODEL_ID:amazon.nova-lite-v1:0}
+            temperature: 0

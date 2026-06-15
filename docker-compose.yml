@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: merchant-agent-postgres
+    environment:
+      POSTGRES_DB: merchant_agent
+      POSTGRES_USER: merchant
+      POSTGRES_PASSWORD: merchant
+    ports:
+      - "5432:5432"
+    volumes:
+      - merchant-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U merchant -d merchant_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  agent:
+    build: .
+    container_name: merchant-agent-service
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: aws
+      DATABASE_URL: jdbc:postgresql://postgres:5432/merchant_agent
+      DATABASE_USERNAME: merchant
+      DATABASE_PASSWORD: merchant
+      MERCHANT_AI_ENABLED: ${MERCHANT_AI_ENABLED:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MERCHANT_RAG_DOCS_PATH: /app/docs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  merchant-postgres-data:

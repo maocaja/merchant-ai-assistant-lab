@@ -1,0 +1,27 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.idea/
+*.iml
+.vscode/
+*.class
+*.log
+.DS_Store
+.env
+.env.*
+
+# AWS / credentials (never commit)
+.aws/
+credentials
+*.pem
+*.key
+
+# Temp deploy artifacts
+merchant-*.json
+merchant-eks-*
+app-config.json
+
+# OS
+Thumbs.db

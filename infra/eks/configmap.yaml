@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: merchant-agent-config
+  namespace: __EKS_NAMESPACE__
+data:
+  SPRING_PROFILES_ACTIVE: "aws,bedrock"
+  MERCHANT_RAG_DOCS_PATH: "/app/docs"
+  MERCHANT_RAG_S3_BUCKET: "__S3_BUCKET__"
+  MERCHANT_RAG_S3_PREFIX: "docs/"
+  AWS_REGION: "__REGION__"
+  ENVIRONMENT: "dev"
